@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ashish121930.github.io/subscription-reality-check/sitemap.xml
