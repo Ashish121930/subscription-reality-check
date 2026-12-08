@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscription Reality Check</title>
+<meta name="description" content="Free subscription cost calculator. Add Netflix, Spotify, Amazon Prime and 60+ US subscriptions or your own, and see your exact yearly, monthly and daily cost. No sign-up, nothing leaves your device.">
+<meta name="claude:search" content="A subscription cost calculator for US users. You pick from about 60 popular US subscriptions or add your own with any billing period, mark the ones you have not used in 30 days, and see the exact yearly, monthly and daily cost, split by category. Two-column layout on desktop, one column on phones. Runs in the browser and saves nothing outside the device. Also called a subscription tracker or subscription audit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a statement. Phone: one column, summary first. Desktop: sticky summary on the left, list and catalog on the right. */
+:root{--bg:#eef2f0;--card:#ffffff;--ink:#10201b;--mute:#56675f;--line:#d6dfdb;--accent:#0b5d4f;--accent-soft:#dcefe9;--on-accent:#ffffff;--leak:#b93c0a;--leak-bg:#fdece3;--ok:#0b5d4f;--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1412;--card:#141f1b;--ink:#e7efeb;--mute:#9bada5;--line:#27352f;--accent:#4fd1b5;--accent-soft:#16392f;--on-accent:#062520;--leak:#ff8a4c;--leak-bg:#2b1a11;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1412;--card:#141f1b;--ink:#e7efeb;--mute:#9bada5;--line:#27352f;--accent:#4fd1b5;--accent-soft:#16392f;--on-accent:#062520;--leak:#ff8a4c;--leak-bg:#2b1a11;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body)}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 64px}
+.top{margin-bottom:18px;max-width:760px}
+.tnav{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:14px}
+.tnav ul{list-style:none;margin:0;padding:0;display:flex;gap:4px 18px;flex-wrap:wrap}
+.tnav ul a{font-weight:600;font-size:16px;color:var(--ink);text-decoration:none}
+.tnav ul a[aria-current="page"]{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+a.brand{text-decoration:none}
+.sitefoot{display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:28px;padding-top:16px;font-size:14px;color:var(--mute)}
+.sitefoot ul{list-style:none;margin:0;padding:0;display:flex;gap:6px 16px;flex-wrap:wrap}
+.sitefoot a{color:var(--mute)}
+.guidelinks{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;margin:0}
+.guidelinks a{color:var(--accent);font-weight:600}
+.brand{display:flex;align-items:center;gap:8px;font:700 13px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.brand i{width:10px;height:10px;border-radius:3px;background:var(--accent)}
+.top h1{font-size:clamp(28px,5vw,44px);line-height:1.06;font-weight:800;margin-top:6px}
+.top p{margin:8px 0 0;color:var(--mute);max-width:62ch}
+.layout{display:grid;gap:18px;align-items:start}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+@media (max-width:979px){.layout{display:flex;flex-direction:column}.col{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}.o8{order:8}}
+@media (min-width:980px){.layout{grid-template-columns:380px minmax(0,1fr)}.side{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding-bottom:4px}}
+@media (min-width:1180px){.layout{grid-template-columns:420px minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:20px;font-weight:600}
+.sub{margin:4px 0 12px;color:var(--mute);font-size:15px}
+</style>
+<main class="wrap">
+<nav class="tnav" aria-label="Main"><a class="brand" href="index.html"><i></i>Subscription Reality Check</a><ul><li><a href="index.html" aria-current="page">Calculator</a></li><li><a href="guides/index.html">Guides</a></li><li><a href="about.html">About</a></li></ul></nav>
+<header class="top">
+<h1>See what your subscriptions really cost you.</h1>
+<p>Pick from 60+ popular US subscriptions or add your own. Mark what you have not used in 30 days. Your list stays on this device.</p>
+</header>
+<div class="layout">
+<aside class="col side" aria-label="Summary">
+
+<style>
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.tile small{display:block;color:var(--mute);font-size:14px}
+.tile b{display:block;font:800 26px/1.15 var(--display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile.big{grid-column:1/-1;background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tile.big small{color:inherit;opacity:.85}
+.tile.big b{font-size:clamp(34px,6vw,44px)}
+.tile.leak{grid-column:1/-1;background:var(--leak-bg);border-color:transparent}
+.tile.leak b{color:var(--leak)}
+.tile.leak span{display:block;font-size:14px;color:var(--mute)}
+
+</style>
+<section class="tiles o1" aria-live="polite" aria-label="Totals">
+<div class="tile big"><small>You pay per year for <span id="tCount">0</span> subscriptions</small><b id="tYear">$0.00</b></div>
+<div class="tile"><small>Average per month</small><b id="tMonth">$0.00</b></div>
+<div class="tile"><small>Per day</small><b id="tDay">$0.00</b></div>
+<div class="tile leak"><small>Per year on ones you marked unused</small><b id="tLeak">$0.00</b><span id="tLeakNote"></span></div>
+</section>
+
+<style>
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:15px}
+.bar b{font-variant-numeric:tabular-nums;font-weight:600}
+.bar em{font-style:normal;color:var(--mute);font-size:13px;margin-left:6px}
+.track{grid-column:1/-1;height:8px;border-radius:99px;background:var(--accent-soft);overflow:hidden}
+.track i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.empty{color:var(--mute);margin:0;font-size:15px}
+</style>
+<section class="card o5">
+<h2>Where it goes</h2>
+<p class="sub">Yearly cost by category, with share of the total.</p>
+<div class="bars" id="bars"></div>
+</section>
+
+<style>
+.guess{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.guess input{width:130px}
+#gOut{margin:12px 0 0;font-weight:700}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+</style>
+<section class="card o6">
+<h2>Your guess vs. the real number</h2>
+<p class="sub">Before you added things up, what did you think you spent each month?</p>
+<div class="guess"><label for="gIn">My guess: $</label><input type="number" id="gIn" inputmode="decimal" min="0" max="99999" step="1" placeholder="per month"></div>
+<p id="gOut" aria-live="polite"></p>
+<p class="note">Most people guess low. In one survey reported in 2026, people guessed about $86 a month, and an itemized count came to about $219 (C+R Research, reported by GCN).</p>
+</section>
+
+<style>
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font-weight:700;font-size:16px;padding:10px 16px;border-radius:10px;border:0;background:var(--accent);color:var(--on-accent);cursor:pointer;min-height:44px}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:var(--leak);color:#fff}
+</style>
+<section class="actions o7">
+<button class="btn ghost" id="copy" type="button">Copy my summary</button>
+<button class="btn ghost" id="reset" type="button">Clear my list</button>
+</section>
+</aside>
+
+<div class="col">
+<style>
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.pill{display:inline-block;font-size:13px;font-weight:700;color:var(--leak);background:var(--leak-bg);padding:2px 10px;border-radius:99px}
+.sort{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
+.sort select{padding:6px 8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.ctl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.row:first-child{border-top:0}
+.nm{font-weight:700;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--mute)}
+.pr{display:flex;gap:6px;align-items:flex-start}
+.pr input{width:100px;text-align:right}
+.yr.top{text-align:right;font-size:15px}
+input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;min-height:40px}
+input[aria-invalid="true"]{border-color:var(--leak);outline-color:var(--leak)}
+.err{grid-column:1/-1;margin:0;font-size:13px;color:var(--leak)}
+.opts{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--leak)}
+.row.off .nm{color:var(--leak)}
+.yr{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.yr b{color:var(--ink);font-weight:700}
+.rm{border:0;background:none;color:var(--mute);font-size:14px;text-decoration:underline;cursor:pointer;padding:8px 4px}
+
+.toast{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:15px}
+.toast[hidden]{display:none}
+.toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px}
+</style>
+<section class="card o2">
+<div class="head"><h2>Your subscriptions</h2><span class="pill" id="exTag">Example list, replace with yours</span>
+<label class="sort" for="sortBy">Sort <select id="sortBy"><option value="cost">Highest cost</option><option value="name">Name A–Z</option><option value="cat">Category</option></select></label></div>
+<p class="sub">Edit any price or billing period to match your bill.</p>
+<div id="list"></div>
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="undo">Undo</button></div>
+</section>
+
+<style>
+.addbox{background:var(--accent-soft);border:1px dashed var(--accent);border-radius:16px;padding:18px}
+.addbox h2{font-size:20px;font-weight:600}
+.add{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.add .full{grid-column:1/-1}
+@media (min-width:720px){.add{grid-template-columns:2fr 1fr 1fr 1.3fr auto}.add .full{grid-column:auto}#addMsg{grid-column:1/-1}}
+#addMsg{grid-column:1/-1;margin:0;font-size:14px;min-height:1.2em}
+#addMsg.bad{color:var(--leak)}
+#addMsg.good{color:var(--ok)}
+</style>
+<section class="addbox o3" id="addSec">
+<h2>Add your own</h2>
+<p class="sub">Not in the list? Add any subscription, membership or app you pay for, with any billing period.</p>
+<form class="add" id="addForm" novalidate>
+<input class="full" type="text" id="aName" placeholder="Name, e.g. Gym membership" aria-label="Subscription name" maxlength="40" autocomplete="off">
+<input type="number" id="aPrice" inputmode="decimal" placeholder="Price $" aria-label="Price in US dollars" min="0" max="99999.99" step="0.01">
+<select id="aPer" aria-label="Billing period"></select>
+<select class="full" id="aCat" aria-label="Category"></select>
+<button class="btn full" type="submit">Add</button>
+<p id="addMsg" aria-live="polite"></p>
+</form>
+</section>
+
+<style>
+.search{width:100%;margin-bottom:10px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:thin}
+@media (min-width:720px){.cats{flex-wrap:wrap;overflow:visible}}
+.cat{flex:0 0 auto;font-weight:600;font-size:14px;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;min-height:36px}
+.cat[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.svc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;min-width:0;min-height:56px}
+.svc:hover{border-color:var(--accent)}
+.svc .n{font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.svc .p{grid-column:1;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.svc .s{grid-row:1/3;grid-column:2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--card);border:1px solid var(--line)}
+.svc[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.svc[aria-pressed="true"] .s{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.est{font-size:11px;font-weight:700;color:var(--leak);margin-left:4px}
+</style>
+<section class="card o4">
+<h2>Popular US subscriptions</h2>
+<p class="sub">Tap to add or remove. Typical US list prices for the plan shown, before tax.</p>
+<input class="search" type="search" id="q" placeholder="Search Netflix, Spotify, Game Pass..." aria-label="Search subscriptions">
+<div class="cats" id="cats" role="toolbar" aria-label="Filter by category"></div>
+<div class="grid" id="grid"></div>
+</section>
+
+<style>
+.fine{font-size:13px;color:var(--mute);margin:0;max-width:80ch}
+</style>
+<p class="guidelinks o8"><a href="guides/find-every-subscription.html">How to find every subscription</a><a href="guides/how-to-cancel-subscriptions.html">How to cancel</a><a href="guides/subscription-creep.html">How to pay less</a><a href="guides/how-much-americans-spend-on-subscriptions.html">2026 spending data</a></p>
+<p class="fine o8">Prices checked December 2026 against 2026 US price reports (Tom's Guide, NerdWallet, 9to5Google, DealNews, Tech Insider, Notebookcheck and others). Prices marked <span class="est">est.</span> are estimates we could not confirm. Taxes, promos and plan changes vary, so check your own bill. Monthly figures are the yearly total divided by 12; weekly plans count 52 weeks a year. For information only, not financial advice. Nothing here connects to your bank or leaves your device.</p>
+</div>
+</div>
+<footer class="sitefoot"><span>&copy; 2026 Subscription Reality Check. For information only, not financial advice.</span><ul><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Use</a></li><li><a href="contact.html">Contact</a></li><li><a href="about.html">About</a></li></ul></footer>
+</main>
+
+<script>
+/* ---------- Pure money math (all in integer cents) ---------- */
+var PERIODS={week:{label:"per week",short:"/wk",n:52},month:{label:"per month",short:"/mo",n:12},quarter:{label:"every 3 months",short:"/3 mo",n:4},half:{label:"every 6 months",short:"/6 mo",n:2},year:{label:"per year",short:"/yr",n:1}};
+var MAX_CENTS=9999999;
+function toCents(v){if(typeof v==="number"){v=String(v)}v=String(v).trim().replace(/[$,\s]/g,"");if(!/^\d{1,5}(\.\d{0,2})?$/.test(v)&&!/^\.\d{1,2}$/.test(v))return null;var p=v.split(".");var c=parseInt(p[0]||"0",10)*100+parseInt(((p[1]||"")+"00").slice(0,2),10);return c<=MAX_CENTS?c:null}
+function yearCents(it){var p=PERIODS[it.per]||PERIODS.month;return it.cents*p.n}
+function totalsOf(list){var y=0,u=0,by={};list.forEach(function(i){var v=yearCents(i);y+=v;if(i.unused)u+=v;by[i.cat]=(by[i.cat]||0)+v});return{year:y,unused:u,by:by,month:Math.round(y/12),day:Math.round(y/365)}}
+function fmt(c){var neg=c<0;c=Math.abs(Math.round(c));var d=Math.floor(c/100),r=c%100;return(neg?"-":"")+"$"+d.toLocaleString("en-US")+"."+(r<10?"0":"")+r}
+
+(function(){
+var CATS={video:"Video streaming",live:"Live TV",music:"Music & audio",shop:"Shopping & delivery",game:"Gaming",cloud:"Cloud & software",ai:"AI tools",read:"Reading & news",fit:"Fitness & learning",other:"Other"};
+// [name, price, period, category, estimate?]
+var CATALOG=[
+["Netflix Standard with ads","8.99","month","video"],["Netflix Standard","19.99","month","video"],["Netflix Premium","26.99","month","video"],
+["Disney+ (no ads)","18.99","month","video"],["Disney+ & Hulu bundle (ads)","12.99","month","video"],["Hulu (no ads)","21.49","month","video"],
+["HBO Max Basic with ads","10.99","month","video"],["HBO Max Standard","18.49","month","video"],
+["Paramount+ Essential","8.99","month","video"],["Paramount+ Premium","14.00","month","video"],
+["Peacock Select","7.99","month","video"],["Peacock Premium","10.99","month","video"],
+["Apple TV","14.99","month","video"],["Prime Video ad-free add-on","4.99","month","video"],["Crunchyroll","9.99","month","video",1],
+["YouTube TV","82.99","month","live",1],["Hulu + Live TV","89.99","month","live"],
+["Spotify Premium","12.99","month","music"],["Spotify Duo","18.99","month","music"],["Spotify Family","21.99","month","music"],["Spotify Student","6.99","month","music"],
+["Apple Music","12.00","month","music",1],["YouTube Premium","15.99","month","music"],["YouTube Premium Lite","8.99","month","music"],
+["Amazon Music Unlimited","11.99","month","music",1],["SiriusXM","10.99","month","music",1],["Audible Premium Plus","14.95","month","music"],
+["Amazon Prime (monthly)","14.99","month","shop"],["Amazon Prime (yearly)","139.00","year","shop"],
+["Walmart+ (monthly)","12.95","month","shop"],["Walmart+ (yearly)","98.00","year","shop"],["Instacart+","99.00","year","shop"],
+["DoorDash DashPass","9.99","month","shop",1],["Uber One","9.99","month","shop",1],["Costco Gold Star","65.00","year","shop",1],["Target Circle 360","99.00","year","shop",1],
+["Xbox Game Pass Ultimate","22.99","month","game"],["Xbox Game Pass Premium","14.99","month","game"],["Xbox Game Pass Essential","9.99","month","game"],["PC Game Pass","13.99","month","game"],
+["PlayStation Plus Essential","79.99","year","game"],["PlayStation Plus Extra","134.99","year","game"],["PlayStation Plus Premium","159.99","year","game"],["Nintendo Switch Online","19.99","year","game",1],
+["iCloud+ 200 GB","2.99","month","cloud"],["Google One 100 GB","1.99","month","cloud",1],["Microsoft 365 Personal","99.96","year","cloud"],["Dropbox Plus","119.88","year","cloud"],
+["Apple One Premier","37.95","month","cloud"],["Canva Pro","15.00","month","cloud"],["Adobe Creative Cloud","69.99","month","cloud",1],["VPN service","12.99","month","cloud",1],
+["ChatGPT Plus","20.00","month","ai"],["Claude Pro","20.00","month","ai"],["Google AI Pro","19.99","month","ai"],["Perplexity Pro","20.00","month","ai"],
+["Kindle Unlimited","11.99","month","read"],["New York Times All Access","32.50","month","read"],["Apple News+","12.99","month","read",1],
+["Planet Fitness","15.00","month","fit",1],["Peloton App","12.99","month","fit",1],["Duolingo Super","12.99","month","fit",1],["LinkedIn Premium","39.99","month","fit",1]
+];
+var KEY="src_v2",OLD="src_v1",items=[],example=true,uid=1,filter="all",lastRemoved=null,toastTimer=null,clearArmed=null;
+function $(id){return document.getElementById(id)}
+function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+function norm(s){return String(s).trim().toLowerCase()}
+function findCat(n){for(var i=0;i<CATALOG.length;i++)if(norm(CATALOG[i][0])===norm(n))return CATALOG[i];return null}
+function has(n){return items.some(function(i){return norm(i.name)===norm(n)})}
+function clean(i){var c=typeof i.cents==="number"?Math.round(i.cents):toCents(i.price);if(c==null||c<0)c=0;if(c>MAX_CENTS)c=MAX_CENTS;var per=PERIODS[i.per]?i.per:"month";var cat=CATS[i.cat]?i.cat:((findCat(i.name)||[])[3]||"other");return{id:0,name:String(i.name||"Untitled").slice(0,40),cents:c,per:per,cat:cat,unused:!!i.unused}}
+function load(){try{var raw=localStorage.getItem(KEY)||localStorage.getItem(OLD);var s=JSON.parse(raw||"null");if(s&&Array.isArray(s.items)){items=s.items.map(clean);items.forEach(function(i){i.id=uid++});example=false;return true}}catch(e){}return false}
+function save(){example=false;try{localStorage.setItem(KEY,JSON.stringify({items:items}))}catch(e){}render()}
+function add(name,cents,per,cat,unused){items.push({id:uid++,name:name,cents:cents,per:per,cat:cat||"other",unused:!!unused})}
+function addPreset(c){add(c[0],toCents(c[1]),c[2],c[3])}
+
+function tiles(t){$("tYear").textContent=fmt(t.year);$("tMonth").textContent=fmt(t.month);$("tDay").textContent=fmt(t.day);$("tCount").textContent=items.length;$("tLeak").textContent=fmt(t.unused);
+var k=items.filter(function(i){return i.unused}).length;$("tLeakNote").textContent=k?"About "+fmt(Math.round(t.unused/12))+" a month across "+k+" subscription"+(k>1?"s":"")+" you said you do not use.":'Tick "Not used in 30 days" on any subscription to see this.'}
+function bars(t){var box=$("bars");box.textContent="";var keys=Object.keys(t.by).filter(function(k){return t.by[k]>0}).sort(function(a,b){return t.by[b]-t.by[a]});
+if(!keys.length){box.appendChild(el("p","empty","Add subscriptions to see the split."));return}
+var max=t.by[keys[0]];keys.forEach(function(k){var r=el("div","bar");r.appendChild(el("span",null,CATS[k]||"Other"));var b=el("b",null,fmt(t.by[k]));b.appendChild(el("em",null,Math.round(t.by[k]/t.year*100)+"%"));r.appendChild(b);var tr=el("div","track");var f=el("i");f.style.width=Math.max(2,t.by[k]/max*100)+"%";tr.appendChild(f);r.appendChild(tr);box.appendChild(r)})}
+function sorted(){var s=$("sortBy").value,a=items.slice();if(s==="name")a.sort(function(x,y){return x.name.localeCompare(y.name)});else if(s==="cat")a.sort(function(x,y){return(CATS[x.cat]||"").localeCompare(CATS[y.cat]||"")||yearCents(y)-yearCents(x)});else a.sort(function(x,y){return yearCents(y)-yearCents(x)||x.name.localeCompare(y.name)});return a}
+function list(){var box=$("list");box.textContent="";if(!items.length){box.appendChild(el("p","empty","Your list is empty. Tap a subscription below or add your own."));return}
+sorted().forEach(function(it){var r=el("div","row"+(it.unused?" off":""));
+var left=el("div");left.appendChild(el("div","nm",it.name));left.appendChild(el("div","meta",CATS[it.cat]||"Other"));
+var pr=el("div","pr");var inp=el("input");inp.type="text";inp.inputMode="decimal";inp.value=(it.cents/100).toFixed(2);inp.id="p"+it.id;inp.setAttribute("aria-label",it.name+" price in dollars");
+var err=el("p","err");err.id="e"+it.id;err.hidden=true;inp.setAttribute("aria-describedby",err.id);
+inp.onchange=function(){var c=toCents(inp.value);if(c==null){inp.setAttribute("aria-invalid","true");err.textContent="Enter a price from $0 to $99,999.99, like 12.99.";err.hidden=false;return}it.cents=c;save()};
+var sel=el("select");sel.id="b"+it.id;sel.setAttribute("aria-label",it.name+" billing period");Object.keys(PERIODS).forEach(function(k){var op=el("option",null,PERIODS[k].label);op.value=k;if(it.per===k)op.selected=true;sel.appendChild(op)});sel.onchange=function(){it.per=sel.value;save()};
+pr.appendChild(inp);pr.appendChild(sel);
+var opts=el("div","opts");var lab=el("label","chk");var cb=el("input");cb.type="checkbox";cb.id="u"+it.id;cb.checked=it.unused;cb.onchange=function(){it.unused=cb.checked;save()};lab.appendChild(cb);lab.appendChild(document.createTextNode("Not used in 30 days"));
+var yr=el("div","yr top");var yb=el("b",null,fmt(yearCents(it)));yr.appendChild(yb);yr.appendChild(document.createTextNode("/yr"));if(it.per!=="year"){yr.appendChild(el("div","meta",fmt(it.cents)+PERIODS[it.per].short))}
+var rm=el("button","rm","Remove");rm.type="button";rm.setAttribute("aria-label","Remove "+it.name);rm.onclick=function(){remove(it.id)};
+opts.appendChild(lab);opts.appendChild(rm);var ctl=el("div","ctl");ctl.appendChild(pr);ctl.appendChild(opts);r.appendChild(left);r.appendChild(yr);r.appendChild(ctl);r.appendChild(err);box.appendChild(r)})}
+function remove(id){var idx=items.findIndex(function(x){return x.id===id});if(idx<0)return;lastRemoved={item:items[idx],index:idx};items.splice(idx,1);save();toast("Removed "+lastRemoved.item.name+".")}
+function toast(m){$("toastMsg").textContent=m;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){$("toast").hidden=true;lastRemoved=null},6000)}
+$("undo").onclick=function(){if(!lastRemoved)return;if(Array.isArray(lastRemoved)){items=lastRemoved}else{items.splice(Math.min(lastRemoved.index,items.length),0,lastRemoved.item)}lastRemoved=null;$("toast").hidden=true;save()};
+function cats(){var box=$("cats");box.textContent="";[["all","All"]].concat(Object.keys(CATS).filter(function(k){return k!=="other"}).map(function(k){return[k,CATS[k]]})).forEach(function(c){var b=el("button","cat",c[1]);b.type="button";b.setAttribute("aria-pressed",filter===c[0]);b.onclick=function(){filter=c[0];cats();grid()};box.appendChild(b)})}
+function grid(){var box=$("grid");box.textContent="";var q=norm($("q").value);
+var shown=CATALOG.filter(function(c){return(filter==="all"||c[3]===filter)&&(!q||norm(c[0]).indexOf(q)>-1)});
+if(!shown.length){box.appendChild(el("p","empty","No match. Use “Add your own” above to add it."));return}
+shown.forEach(function(c){var on=has(c[0]);var b=el("button","svc");b.type="button";b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",(on?"Remove ":"Add ")+c[0]+", "+fmt(toCents(c[1]))+" "+PERIODS[c[2]].label+(c[4]?", estimated price":""));
+b.appendChild(el("span","n",c[0]));var p=el("span","p",fmt(toCents(c[1]))+PERIODS[c[2]].short);if(c[4])p.appendChild(el("span","est","est."));b.appendChild(p);b.appendChild(el("span","s",on?"✓":"+"));
+b.onclick=function(){if(has(c[0])){var it=items.find(function(i){return norm(i.name)===norm(c[0])});remove(it.id)}else{addPreset(c);save()}};box.appendChild(b)})}
+function guess(t){var v=$("gIn").value.trim(),out=$("gOut");if(v===""){out.textContent="";return}var g=toCents(v);if(g==null){out.textContent="Enter a number like 80.";return}
+var d=t.month-g;out.textContent=d>=100?"Your list averages "+fmt(t.month)+" a month. That is "+fmt(d)+" more than you guessed, or "+fmt(d*12)+" a year.":d<=-100?"Your list averages "+fmt(t.month)+" a month, less than you guessed. Did you add everything?":"Close. Your list averages "+fmt(t.month)+" a month."}
+function render(){var t=totalsOf(items);tiles(t);bars(t);list();grid();guess(t);$("exTag").hidden=!example}
+
+Object.keys(PERIODS).forEach(function(k){var o=el("option",null,PERIODS[k].label);o.value=k;if(k==="month")o.selected=true;$("aPer").appendChild(o)});
+Object.keys(CATS).forEach(function(k){var o=el("option",null,CATS[k]);o.value=k;if(k==="other")o.selected=true;$("aCat").appendChild(o)});
+$("aName").addEventListener("input",function(){var c=findCat(this.value);if(c&&!$("aPrice").value){$("aCat").value=c[3]}});
+$("addForm").onsubmit=function(e){e.preventDefault();var n=$("aName").value.trim().replace(/\s+/g," "),msg=$("addMsg"),c=toCents($("aPrice").value);msg.className="bad";
+if(!n){msg.textContent="Enter a name.";$("aName").focus();return}
+if(c==null){msg.textContent="Enter a price from $0 to $99,999.99, like 12.99.";$("aPrice").focus();return}
+if(has(n)){msg.textContent=n+" is already in your list. Edit it there.";return}
+add(n,c,$("aPer").value,$("aCat").value);var per=$("aPer").value;$("addForm").reset();$("aPer").value="month";$("aCat").value="other";msg.className="good";msg.textContent="Added "+n+" ("+fmt(c)+" "+PERIODS[per].label+").";save()};
+$("q").oninput=grid;$("sortBy").onchange=list;
+$("gIn").oninput=function(){guess(totalsOf(items))};
+$("reset").onclick=function(){var b=this;if(!items.length)return;if(!clearArmed){b.textContent="Tap again to clear";b.className="btn warn";clearArmed=setTimeout(function(){clearArmed=null;b.textContent="Clear my list";b.className="btn ghost"},4000);return}
+clearTimeout(clearArmed);clearArmed=null;b.textContent="Clear my list";b.className="btn ghost";lastRemoved=items.slice();items=[];save();toast("Cleared your list.")};
+$("copy").onclick=function(){var t=totalsOf(items),b=this;
+var lines=["My subscriptions: "+fmt(t.year)+" a year (about "+fmt(t.month)+" a month)","Marked unused: "+fmt(t.unused)+" a year",""].concat(sorted().map(function(i){return"- "+i.name+": "+fmt(i.cents)+" "+PERIODS[i.per].label+" = "+fmt(yearCents(i))+"/yr"+(i.unused?" (unused)":"")}));
+function done(m){b.textContent=m;setTimeout(function(){b.textContent="Copy my summary"},1600)}
+try{navigator.clipboard.writeText(lines.join("\n")).then(function(){done("Copied")},function(){done("Copy blocked")})}catch(e){done("Copy blocked")}};
+
+cats();
+if(!load()){["Netflix Standard","Spotify Premium","Amazon Prime (yearly)","Disney+ (no ads)","YouTube Premium","iCloud+ 200 GB","ChatGPT Plus"].forEach(function(n){addPreset(findCat(n))});items[3].unused=true;items[6].unused=true;example=true}
+render();
+})();
+</script>
+</body>
+</html>
